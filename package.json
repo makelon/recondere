@@ -9,7 +9,7 @@
   "private": true,
   "dependencies": {
     "express": "^5.2.1",
-    "mongodb": "^6.8.0"
+    "mongodb": "^7.9.0"
   },
   "devDependencies": {
     "@types/express": "^4.17.11",
