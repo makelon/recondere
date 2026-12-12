@@ -3,9 +3,9 @@ import pg from 'pg';
 import { IStorageDriver } from './storage-driver.js';
 
 class StorageDriverPg implements IStorageDriver {
-	readonly #pgClient: pg.Client;
+	readonly #pgClient: pg.Pool;
 
-	constructor(pgClient: pg.Client) {
+	constructor(pgClient: pg.Pool) {
 		this.#pgClient = pgClient;
 	}
 
@@ -49,8 +49,18 @@ class StorageDriverPg implements IStorageDriver {
 }
 
 export async function createStorageDriver(connectionString: string): Promise<IStorageDriver> {
-	const pgClient = new pg.Client(connectionString);
-	await pgClient.connect();
+	const pgClient = new pg.Pool({ connectionString });
+	pgClient.on('error', (err: Error) => {
+		console.error('PostgreSQL connection error:', err.message);
+	});
+	try {
+		// Test connectivity at startup.
+		const client = await pgClient.connect();
+		client.release();
+	} catch (err) {
+		await pgClient.end();
+		throw err;
+	}
 
 	return new StorageDriverPg(pgClient);
 }
